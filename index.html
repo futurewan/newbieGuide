@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS 资源位创建 - 新手指引</title>
+    <!-- Driver.js CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+SC:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e6f7ff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header {
+            width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .app-container {
+            position: relative;
+            width: 90%;
+            max-width: 1440px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 100px;
+        }
+
+        .app-image {
+            width: 100%;
+            display: block;
+            pointer-events: none;
+            /* 防止图片被拖动干扰引导 */
+        }
+
+        /* 引导锚点 - 响应式定位 */
+        .guide-anchor {
+            position: absolute;
+            pointer-events: auto;
+            border-radius: 4px;
+            background: transparent;
+            /* 调试用可开启 */
+            /* border: 2px dashed rgba(24, 144, 255, 0.5); */
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .guide-anchor:hover {
+            background: rgba(24, 144, 255, 0.1);
+            box-shadow: 0 0 15px rgba(24, 144, 255, 0.3);
+        }
+
+        /* 开始按钮 */
+        .btn-start {
+            margin-top: 20px;
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(24, 144, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            z-index: 1000;
+        }
+
+        .btn-start:hover {
+            background: #40a9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(24, 144, 255, 0.4);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        /* Driver.js 自定义样式 (Glassmorphism) */
+        .driver-popover.driverjs-theme {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            color: #1a1a1a;
+            max-width: 300px;
+        }
+
+        .driver-popover-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .driver-popover-description {
+            font-family: 'Noto Sans SC', sans-serif;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .driver-popover-footer button {
+            background: var(--primary-color);
+            border-radius: 6px;
+            text-shadow: none;
+            font-weight: 500;
+        }
+
+        .driver-popover-footer .driver-popover-prev-btn {
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+        }
+
+        .driver-popover-footer .driver-popover-next-btn {
+            background: var(--primary-color);
+        }
+
+        /* 水印说明 */
+        .footer-note {
+            padding: 40px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>SaaS 资源位创建指南</h1>
+        <p class="subtitle">跟随交互式指引，轻松掌握资源位配置流程</p>
+        <button class="btn-start" onclick="startGuide()">开始新手引导</button>
+    </div>
+    <div class="app-container" id="app">
+        <img src="z1.png" alt="System Interface" class="app-image">
+        <!-- 动态计算的锚点 -->
+        <!-- 原图尺寸 2808 x 1454 -->
+        <div id="step-marketing" class="guide-anchor" style="top: 41.6%; left: 0.35%; width: 6.7%; height: 5.5%;"></div>
+        <div id="step-activity" class="guide-anchor" style="top: 31.3%; left: 10.1%; width: 5.9%; height: 5.1%;"></div>
+        <div id="step-saas" class="guide-anchor" style="top: 18.5%; left: 35.8%; width: 4.6%; height: 4.5%;"></div>
+        <div id="step-new" class="guide-anchor" style="top: 54.0%; left: 21.9%; width: 5.5%; height: 4.1%;"></div>
+    </div>
+    <div class="footer-note"> &copy; 2024 换电云平台 | 指引内容基于系统最新版本 </div>
+    <!-- Driver.js JS -->
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    <script>
+        const driver = window.driver.js.driver;
+
+        const driverObj = driver({
+            showProgress: true,
+            animate: true,
+            popoverClass: 'driverjs-theme',
+            steps: [
+                {
+                    element: '#step-marketing',
+                    popover: {
+                        title: '第一步：选择营销模块',
+                        description: '在左侧主菜单中，点击【营销】图标进入营销功能区。',
+                        side: "right",
+                        align: 'start'
+                    }
+                },
+                {
+                    element: '#step-activity',
+                    popover: {
+                        title: '第二步：进入活动管理',
+                        description: '在营销子菜单中选择【活动管理】，这里可以管理所有的资源位内容。',
+                        side: "right",
+                        align: 'start'
+                    }
+                },
+                {
+                    element: '#step-saas',
+                    popover: {
+                        title: '第三步：切换到 SaaS 标签',
+                        description: '在顶部页签中选择【SaaS】，进入 SaaS 渠道的资源位管理页面。',
+                        side: "bottom",
+                        align: 'center'
+                    }
+                },
+                {
+                    element: '#step-new',
+                    popover: {
+                        title: '第四步：开始新建',
+                        description: '点击蓝色的【+ 新建】按钮，即可开始配置新的 SaaS 资源位。',
+                        side: "top",
+                        align: 'center'
+                    }
+                },
+            ]
+        });
+
+        function startGuide() {
+            driverObj.drive();
+        }
+
+        // 页面加完成后自动调整位置（可选）
+        window.addEventListener('load', () => {
+            // 这里可以根据实际需要调整，目前使用百分比定位已经具备响应式能力
+        });
+    </script>
+</body>
+
+</html>

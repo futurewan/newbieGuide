@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <!-- 引入 Ant Design & React (UMD 模式) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1/dayjs.min.js"></script>
+    <script src="https://unpkg.com/antd@5.x/dist/antd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/antd@5.x/dist/reset.css" />
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 避免 antd 与原生冲突 */
+        body {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            overflow-y: auto; /* 允许纵向滚动 */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            padding: 20px 60px;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-start {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            max-width: 1440px;
+            aspect-ratio: 2772 / 1476; /* 匹配 u1.png 分辨率 */
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            flex-shrink: 0; /* ！！！关键修复：防止在 flex 布局中被压缩变形 */
+        }
+
+        .app-image { 
+            width: 100%; 
+            height: 100%; 
+            display: block; 
+            pointer-events: none;
+            object-fit: contain; /* ！！！保护比例：确保内容不拉伸 */
+        }
+
+        .guide-anchor {
+            position: absolute;
+            min-width: 10px;
+            min-height: 10px;
+            border-radius: 4px;
+            transform: translate(-50%, -50%);
+            cursor: move;
+            z-index: 10;
+        }
+
+        .resize-handle {
+            position: absolute;
+            right: 0; bottom: 0;
+            width: 10px; height: 10px;
+            background: #f5222d;
+            cursor: nwse-resize;
+            display: none;
+            border: 1px solid white;
+        }
+
+        /* 删除按钮样式 */
+        .delete-step {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 18px;
+            height: 18px;
+            background: #ff4d4f;
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 12;
+            border: 1px solid white;
+        }
+        .guide-anchor.is-editing .delete-step { display: flex; }
+
+        /* 编辑模式下的标题悬浮预览 */
+        .guide-anchor.is-editing::before {
+            content: "💡 " attr(data-title);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(45, 45, 45, 0.95);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            pointer-events: none;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 15;
+            /* 如果标题为空，显示默认提示 */
+        }
+        .guide-anchor.is-editing[data-title=""]::before {
+            content: "✍️ 双击编辑标题";
+            opacity: 0.7;
+        }
+
+        .guide-anchor.is-editing::after {
+            content: attr(data-step);
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 18px;
+            height: 18px;
+            background: #f5222d;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            pointer-events: none;
+            z-index: 11;
+        }
+
+        .guide-anchor.is-editing .resize-handle { display: block; }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>系统功能导览</h1>
+        <p>点击下方按钮开始探索系统的新功能</p>
+        <button class="btn-start" onclick="startGuide()">开始指引</button>
+    </div>
+
+    <div class="app-container" id="main-container">
+        <img src="images/u1.png" alt="System UI" class="app-image">
+        
+        <!-- ANCHORS_START -->
+        <div id="step-begin-tour" class="guide-anchor" data-step="1" style="top: 4.85%; left: 59.43%; width: 5.42%; height: 5.54%;">
+            <div class="resize-handle"></div>
+        </div>
+        <div id="step-1775122929938" class="guide-anchor" data-step="2" style="top: 74.35%; left: 6.88%; width: 9.98%; height: 4.99%;">
+            <div class="resize-handle"></div>
+        </div>
+        <div id="step-1775122939079" class="guide-anchor" data-step="3" style="top: 52.61%; left: 29.75%; width: 8.81%; height: 4.93%;">
+            <div class="resize-handle"></div>
+        </div>
+        <!-- ANCHORS_END -->
+    </div>
+
+    <div id="tour-root"></div>
+
+    <!-- 底部编辑控制台保持不变 -->
+    <div id="edit-hint" style="position:fixed; bottom:20px; right:20px; background:rgba(0,0,0,0.85); color:white; padding:15px 25px; border-radius:15px; font-size:14px; display:none; z-index:9999; box-shadow: 0 4px 20px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);">
+        <div style="margin-bottom:12px;">🛠️ <b>AntD 同步编辑器</b></div>
+        <button onclick="addNewStep()" style="background:#1890ff; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; width:100%; margin-bottom:8px; font-weight:bold;">➕ 添加新步骤</button>
+        <button id="btn-sync" onclick="syncToSource()" style="background:#52c41a; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold; width:100%;">💾 同步至 Ant Design 源码</button>
+        <div id="sync-status" style="margin-top:8px; font-size:11px; text-align:center; color:#ccc;">按 'E' 退出界面</div>
+    </div>
+
+    <script>
+        // 定义指引配置 (会被 sync_server.js 的区块重写引擎更新)
+        const tourSteps = [
+// STEPS_START
+                { target: () => document.querySelector('#step-begin-tour'), title: '1. 新步骤', description: '请点击此处。', placement: 'right' },
+                { target: () => document.querySelector('#step-1775122929938'), title: '2. 新步骤', description: '请点击此处。', placement: 'right' },
+                { target: () => document.querySelector('#step-1775122939079'), title: '3. 新步骤', description: '请点击此处。', placement: 'right' }
+            // STEPS_END
+        ];
+
+        let reactRoot = null;
+
+        function startGuide() {
+            if (isEditMode) return alert('编辑模式下无法漫游，请先按 E 退出。');
+            if (reactRoot) {
+                reactRoot.unmount();
+                reactRoot = null;
+            }
+            
+            // 使用 Ant Design 执行漫游指引
+            const container = document.getElementById('tour-root');
+            reactRoot = ReactDOM.createRoot(container);
+            
+            const TourApp = () => {
+                const [open, setOpen] = React.useState(true);
+                return React.createElement(antd.Tour, {
+                    open: open,
+                    onClose: () => { setOpen(false); reactRoot.unmount(); reactRoot = null; },
+                    steps: tourSteps
+                });
+            };
+            
+            reactRoot.render(React.createElement(TourApp));
+        }
+
+        let isEditMode = false;
+        let activeAnchor = null;
+        let activeHandle = null;
+        const STORAGE_KEY = 'guide_coords_tour';
+
+        function addNewStep() {
+            const container = document.getElementById('main-container');
+            const id = 'step-' + Date.now();
+            const stepNum = document.querySelectorAll('.guide-anchor').length + 1;
+            
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'guide-anchor is-editing';
+            div.setAttribute('data-step', stepNum);
+            div.setAttribute('data-title', '新步骤'); // 默认标题
+            div.setAttribute('data-desc', '请点击此处进行操作。'); // 默认描述
+            div.style.cssText = 'top: 50%; left: 50%; width: 10%; height: 5%; background: rgba(245, 34, 45, 0.4); border: 2px solid #f5222d; pointer-events: auto;';
+            div.innerHTML = `<div class="delete-step" onclick="removeStep(event, this)">×</div><div class="resize-handle"></div>`;
+            
+            // 绑定事件
+            bindAnchorEvents(div);
+            container.appendChild(div);
+        }
+
+        function removeStep(e, btn) {
+            e.stopPropagation();
+            if(!confirm('确定删除这一步吗？')) return;
+            btn.parentElement.remove();
+            reindexSteps();
+        }
+
+        function reindexSteps() {
+            document.querySelectorAll('.guide-anchor').forEach((el, index) => {
+                el.setAttribute('data-step', index + 1);
+            });
+        }
+
+        async function syncToSource() {
+            const btn = document.getElementById('btn-sync');
+            const container = document.getElementById('main-container');
+            const rect = container.getBoundingClientRect();
+            
+            // 抓取当前所有步骤的状态
+            const stepsData = Array.from(document.querySelectorAll('.guide-anchor')).map(el => {
+                const elRect = el.getBoundingClientRect();
+                return {
+                    id: el.id,
+                    top: `${(((elRect.top + elRect.height/2) - rect.top) / rect.height * 100).toFixed(2)}%`,
+                    left: `${(((elRect.left + elRect.width/2) - rect.left) / rect.width * 100).toFixed(2)}%`,
+                    width: `${(elRect.width / rect.width * 100).toFixed(2)}%`,
+                    height: `${(elRect.height / rect.height * 100).toFixed(2)}%`,
+                    title: el.getAttribute('data-title') || '',
+                    desc: el.getAttribute('data-desc') || ''
+                };
+            });
+
+            btn.disabled = true;
+            btn.innerText = '正在全量数据同步...';
+
+            try {
+                const res = await fetch('/save-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-target-file': 'tour_guide.html' },
+                    body: JSON.stringify(stepsData)
+                });
+                if (res.ok) {
+                    btn.innerText = '✅ 源码已更新 (共' + stepsData.length + '步)';
+                    setTimeout(() => { btn.disabled = false; btn.innerText = '💾 同步至 Ant Design 源码'; }, 2000);
+                } else { throw new Error(); }
+            } catch (err) { alert('同步失败'); btn.disabled = false; }
+        }
+
+        function bindAnchorEvents(anchor) {
+            // 鼠标移动事件
+            anchor.addEventListener('mousedown', (e) => {
+                if (!isEditMode) return;
+                if (e.target.classList.contains('resize-handle')) activeHandle = anchor;
+                else activeAnchor = anchor;
+                e.preventDefault();
+            });
+
+            // 双击编辑文案
+            anchor.addEventListener('dblclick', (e) => {
+                if (!isEditMode) return;
+                const oldTitle = anchor.getAttribute('data-title') || '';
+                const oldDesc = anchor.getAttribute('data-desc') || '';
+                
+                const newTitle = prompt('✍️ 输入该步骤的标题：', oldTitle);
+                if (newTitle !== null) {
+                    const newDesc = prompt('✍️ 输入该步骤的详细描述：', oldDesc);
+                    if (newDesc !== null) {
+                        anchor.setAttribute('data-title', newTitle);
+                        anchor.setAttribute('data-desc', newDesc);
+                        alert(`已成功记录：\n标题: ${newTitle}\n描述: ${newDesc}\n(别忘了点击左下角[同步]保存到源码哦)`);
+                    }
+                }
+            });
+        }
+
+        document.querySelectorAll('.guide-anchor').forEach(bindAnchorEvents);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'e') {
+                isEditMode = !isEditMode;
+                document.getElementById('edit-hint').style.display = isEditMode ? 'block' : 'none';
+                
+                document.querySelectorAll('.guide-anchor').forEach(el => {
+                    el.classList.toggle('is-editing', isEditMode);
+                    el.style.background = isEditMode ? 'rgba(245, 34, 45, 0.4)' : 'transparent';
+                    el.style.border = isEditMode ? '2px solid #f5222d' : 'none';
+                    el.style.pointerEvents = isEditMode ? 'auto' : 'none';
+
+                    // 关键修复：动态补全缺失的 UI 元素
+                    if (isEditMode) {
+                        if (!el.querySelector('.delete-step')) {
+                            const del = document.createElement('div');
+                            del.className = 'delete-step';
+                            del.innerHTML = '×';
+                            del.onclick = (ev) => removeStep(ev, del);
+                            el.appendChild(del);
+                        }
+                        if (!el.querySelector('.resize-handle')) {
+                            const resizer = document.createElement('div');
+                            resizer.className = 'resize-handle';
+                            el.appendChild(resizer);
+                        }
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isEditMode) return;
+            const container = document.getElementById('main-container');
+            const rect = container.getBoundingClientRect();
+            if (activeAnchor) {
+                let x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                let y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                activeAnchor.style.left = `${x.toFixed(2)}%`;
+                activeAnchor.style.top = `${y.toFixed(2)}%`;
+            }
+            if (activeHandle) {
+                const anchorRect = activeHandle.getBoundingClientRect();
+                const newWidth = ((e.clientX - anchorRect.left) / rect.width) * 100;
+                const newHeight = ((e.clientY - anchorRect.top) / rect.height) * 100;
+                activeHandle.style.width = `${Math.max(1, newWidth).toFixed(2)}%`;
+                activeHandle.style.height = `${Math.max(1, newHeight).toFixed(2)}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            const target = activeAnchor || activeHandle;
+            if (target) {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                saved[target.id] = { top: target.style.top, left: target.style.left, width: target.style.width, height: target.style.height };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            }
+            activeAnchor = null; activeHandle = null;
+        });
+    </script>
+</body>
+</html>
