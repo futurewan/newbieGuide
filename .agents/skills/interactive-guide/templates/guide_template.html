@@ -178,13 +178,16 @@
         <img src="images/u1.png" alt="System UI" class="app-image">
         
         <!-- ANCHORS_START -->
-        <div id="step-begin-tour" class="guide-anchor" data-step="1" style="top: 4.85%; left: 59.43%; width: 5.42%; height: 5.54%;">
+        <div id="step-begin-tour" class="guide-anchor" data-step="1" data-title="" data-desc="" style="top: 4.98%; left: 59.42%; width: 5.41%; height: 5.52%;">
+            <div class="delete-step" onclick="removeStep(event, this)">×</div>
             <div class="resize-handle"></div>
         </div>
-        <div id="step-1775122929938" class="guide-anchor" data-step="2" style="top: 74.35%; left: 6.88%; width: 9.98%; height: 4.99%;">
+        <div id="step-1775122929938" class="guide-anchor" data-step="2" data-title="" data-desc="" style="top: 74.28%; left: 6.95%; width: 9.96%; height: 4.98%;">
+            <div class="delete-step" onclick="removeStep(event, this)">×</div>
             <div class="resize-handle"></div>
         </div>
-        <div id="step-1775122939079" class="guide-anchor" data-step="3" style="top: 52.61%; left: 29.75%; width: 8.81%; height: 4.93%;">
+        <div id="step-1775125453069" class="guide-anchor" data-step="3" data-title="点击框框234" data-desc="描述玩儿" style="top: 52.50%; left: 30.25%; width: 9.98%; height: 4.99%;">
+            <div class="delete-step" onclick="removeStep(event, this)">×</div>
             <div class="resize-handle"></div>
         </div>
         <!-- ANCHORS_END -->
@@ -206,7 +209,7 @@
 // STEPS_START
                 { target: () => document.querySelector('#step-begin-tour'), title: '1. 新步骤', description: '请点击此处。', placement: 'right' },
                 { target: () => document.querySelector('#step-1775122929938'), title: '2. 新步骤', description: '请点击此处。', placement: 'right' },
-                { target: () => document.querySelector('#step-1775122939079'), title: '3. 新步骤', description: '请点击此处。', placement: 'right' }
+                { target: () => document.querySelector('#step-1775125453069'), title: '点击框框234', description: '描述玩儿', placement: 'right' }
             // STEPS_END
         ];
 
